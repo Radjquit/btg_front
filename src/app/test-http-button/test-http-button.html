@@ -1,0 +1,11 @@
+<button (click)="onSendRequest()" [disabled]="responseResource.isLoading()">
+  {{ responseResource.isLoading() ? 'Sending...' : 'Send request' }}
+</button>
+
+@if (responseResource.error()) {
+  <p>Status: {{ responseResource.statusCode() }}</p>
+  <p>Error: {{ responseResource.error() }}</p>
+} @else if (responseResource.hasValue()) {
+  <p>Status: {{ responseResource.statusCode() }}</p>
+  <p>Message: {{ responseResource.value() }}</p>
+}
