@@ -1,11 +1,35 @@
-<button (click)="onSendRequest()" [disabled]="responseResource.isLoading()">
-  {{ responseResource.isLoading() ? 'Sending...' : 'Send request' }}
-</button>
+<div class="card">
+  <h2 class="card__title">HTTP Test</h2>
 
-@if (responseResource.error()) {
-  <p>Status: {{ responseResource.statusCode() }}</p>
-  <p>Error: {{ responseResource.error() }}</p>
-} @else if (responseResource.hasValue()) {
-  <p>Status: {{ responseResource.statusCode() }}</p>
-  <p>Message: {{ responseResource.value() }}</p>
-}
+  <div class="field">
+    <label for="password" class="field__label">Password</label>
+    <input
+      id="password"
+      class="field__input"
+      [value]="password()"
+      (input)="onPasswordInput($event)"
+      autocomplete="off"
+      placeholder="Enter password"
+    />
+  </div>
+
+  <button
+    class="btn"
+    (click)="onSendRequest()"
+    [disabled]="responseResource.isLoading()"
+  >
+    {{ responseResource.isLoading() ? 'Sending...' : 'Send request' }}
+  </button>
+
+  @if (responseResource.error()) {
+    <div class="result result--error">
+      <span class="result__status">{{ responseResource.statusCode() }}</span>
+      <p class="result__message">{{ responseResource.error() }}</p>
+    </div>
+  } @else if (responseResource.hasValue()) {
+    <div class="result result--success">
+      <span class="result__status">{{ responseResource.statusCode() }}</span>
+      <p class="result__message">{{ responseResource.value() }}</p>
+    </div>
+  }
+</div>

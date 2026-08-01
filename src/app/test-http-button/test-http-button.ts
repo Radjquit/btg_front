@@ -11,30 +11,29 @@ import { httpResource } from '@angular/common/http';
 export class TestHttpButton {
   private readonly apiUrl = 'http://localhost:8080/public/healthcheck'; // <-- put your URL here
   private readonly username = 'user';
-  private readonly password = '0c4b4960-b9ba-42d9-99a7-c156efe1f281';
+  readonly password = signal('');
 
-  private readonly basicAuthHeader = computed(
-    () => `Basic ${btoa(`${this.username}:${this.password}`)}`
-  );
+    // Snapshot of credentials at the moment "Send request" was clicked
+  private readonly submittedAuthHeader = signal<string | undefined>(undefined);
 
-  private readonly hasStarted = signal(false);
-
-  readonly responseResource = httpResource.text(() =>
-    this.hasStarted()
+  readonly responseResource = httpResource.text(() => {
+    const authHeader = this.submittedAuthHeader();
+    return authHeader
       ? {
           url: this.apiUrl,
-          headers: {
-            Authorization: this.basicAuthHeader()
-          }
+          headers: { Authorization: authHeader }
         }
-      : undefined
-  );
+      : undefined;
+  });
+
+  onPasswordInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.password.set(target.value);
+  }
 
   onSendRequest(): void {
-    if (this.hasStarted()) {
-      this.responseResource.reload();
-    } else {
-      this.hasStarted.set(true);
-    }
+    const header = `Basic ${btoa(`${this.username}:${this.password()}`)}`;
+    this.submittedAuthHeader.set(header);
+    this.responseResource.reload();
   }
 }
