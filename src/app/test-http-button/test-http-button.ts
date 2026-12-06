@@ -9,7 +9,18 @@ import { httpResource } from '@angular/common/http';
 })
 
 export class TestHttpButton {
-  private readonly apiUrl = 'http://localhost:8080/public/healthcheck'; // <-- put your URL here
+  private readonly apiUrlLocal = 'http://localhost:8080/public/healthcheck/local'; // <-- put your URL here
+  private readonly apiUrlVps = 'http://37.187.67.246:8080/public/healthcheck/vps'; // <-- put your URL here
+
+  private apiUrl = computed(() => {
+    if(this.apiTarget() === 'local'){
+      return this.apiUrlLocal
+    }
+    return this.apiUrlVps
+  })
+
+  readonly apiTarget = signal<'local'|'vps'>('local');
+
   private readonly username = 'user';
   readonly password = signal('');
 
@@ -20,7 +31,7 @@ export class TestHttpButton {
     const authHeader = this.submittedAuthHeader();
     return authHeader
       ? {
-          url: this.apiUrl,
+          url: this.apiUrl(),
           headers: { Authorization: authHeader }
         }
       : undefined;
@@ -29,6 +40,10 @@ export class TestHttpButton {
   onPasswordInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.password.set(target.value);
+  }
+
+  onModeChange(event: Event) {
+    this.apiTarget.set((event.target as HTMLSelectElement).value as 'local' | 'vps');
   }
 
   onSendRequest(): void {
