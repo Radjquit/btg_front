@@ -9,8 +9,8 @@ import { httpResource } from '@angular/common/http';
 })
 
 export class TestHttpButton {
-  private readonly apiUrlLocal = 'http://localhost:8080/public/healthcheck/local'; // <-- put your URL here
-  private readonly apiUrlVps = 'http://37.187.67.246:8080/public/healthcheck/vps'; // <-- put your URL here
+  private readonly apiUrlLocal = 'http://localhost/api/public/healthcheck/local'; // <-- put your URL here
+  private readonly apiUrlVps = 'http://37.187.67.246/api/public/healthcheck/vps'; // <-- put your URL here
 
   private apiUrl = computed(() => {
     if(this.apiTarget() === 'local'){
