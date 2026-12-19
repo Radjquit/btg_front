@@ -1,22 +1,7 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-const { handleMock } = vi.hoisted(() => ({
-  handleMock: vi.fn(),
-}));
-
-// The real AngularNodeAppEngine needs the SSR build manifest, which does not exist in unit tests.
-vi.mock('@angular/ssr/node', () => ({
-  AngularNodeAppEngine: class {
-    handle = handleMock;
-  },
-  createNodeRequestHandler: (handler: Record<string, unknown>) => {
-    handler['__ng_node_request_handler__'] = true;
-    return handler;
-  },
-  isMainModule: () => false,
-  writeResponseToNodeResponse: vi.fn(),
-}));
+const handleMock = vi.fn();
 
 describe('healthcheck endpoint', () => {
   let server: Server;
@@ -24,6 +9,21 @@ describe('healthcheck endpoint', () => {
   let reqHandler: RequestListener & Record<string, unknown>;
 
   beforeAll(async () => {
+    // The real AngularNodeAppEngine needs the SSR build manifest, which does not exist in unit tests.
+    // vi.doMock is not hoisted, so it must run before the dynamic import of ./server below.
+    // (vi.mock would warn: the Angular test builder wraps spec files in a function.)
+    vi.doMock('@angular/ssr/node', () => ({
+      AngularNodeAppEngine: class {
+        handle = handleMock;
+      },
+      createNodeRequestHandler: (handler: Record<string, unknown>) => {
+        handler['__ng_node_request_handler__'] = true;
+        return handler;
+      },
+      isMainModule: () => false,
+      writeResponseToNodeResponse: vi.fn(),
+    }));
+
     ({ reqHandler } = (await import('./server')) as unknown as {
       reqHandler: RequestListener & Record<string, unknown>;
     });
