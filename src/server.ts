@@ -26,6 +26,11 @@ const angularApp = new AngularNodeAppEngine({
  * ```
  */
 
+// Health check
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 /**
  * Serve static files from /browser
  */
