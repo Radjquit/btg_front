@@ -73,7 +73,9 @@ describe('TestHttpButton', () => {
     selectMode('vps');
     clickSend();
 
-    http.expectOne(VPS_URL);
+    const { request } = http.expectOne(VPS_URL);
+    expect(request.method).toBe('GET');
+    expect(request.headers.get('Authorization')).toBe(`Basic ${btoa('user:')}`);
   });
 
   it('should disable the button while the request is loading', async () => {
