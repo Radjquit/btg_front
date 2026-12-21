@@ -5,7 +5,10 @@
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .card__title {
@@ -34,7 +37,9 @@
   border-radius: 8px;
   font-size: 0.95rem;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .field__input:focus {
@@ -53,7 +58,9 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
 }
 
 .btn:hover:not(:disabled) {
