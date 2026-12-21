@@ -1,5 +1,7 @@
+ARG TOOLCHAIN_VERSION=26
+
 # ---------- Build stage ----------
-FROM node:26-alpine AS build
+FROM node:${TOOLCHAIN_VERSION}-alpine AS build
 
 WORKDIR /app
 
@@ -11,7 +13,7 @@ COPY . .
 RUN npm run build
 
 # ---------- Run stage ----------
-FROM node:26-alpine
+FROM node:${TOOLCHAIN_VERSION}-alpine
 
 ENV NODE_ENV=production \
     PORT=4000

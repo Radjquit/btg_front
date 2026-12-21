@@ -1,0 +1,348 @@
+name: 01 Basic Docker Build
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+
+# A new push to a pull request cancels the run still in progress for that PR.
+# Runs on main and on tags each get their own group, so they are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 0. Unit tests. Runs once on the runner, no Docker involved.
+  #    The image build/scan jobs only start if this passes.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout git repo
+        uses: &checkout actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # --- Node (this pipeline) ---
+      - name: Set up Node ${{ steps.toolchain.outputs.version }}
+        uses: &setupNode actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run unit tests
+        run: npm test -- --reporters=default --reporters=junit --output-file=reports/junit.xml --coverage
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: &uploadAction actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-reports
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: *uploadAction
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout git repo
+        uses: *checkout
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node ${{ steps.toolchain.outputs.version }}
+        uses: *setupNode
+        with:
+          node-version: ${{ steps.toolchain.outputs.version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run linter
+        run: npm run lint
+
+  sonar:
+    name: SonarQube Cloud analysis
+    if: >-
+      ${{ github.ref_type != 'tag' &&
+          (github.event_name != 'pull_request' ||
+           github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout git repo
+        uses: *checkout
+        with:
+          fetch-depth: 0 # Sonar needs full history for new-code detection and blame
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node ${{ steps.toolchain.outputs.version }}
+        uses: *setupNode
+        with:
+          node-version: ${{ steps.toolchain.outputs.version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Sonar reads the coverage from the lcov report written here.
+      - name: Run unit tests with coverage
+        run: npm test -- --coverage --coverage-reporters=lcovonly
+
+      # Project settings are in sonar-project.properties.
+      - name: Analyze and wait for the quality gate
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+
+  # ---------------------------------------------------------------------------
+  # 1. Build + scan each architecture in parallel on a native runner
+  #    (amd64 on x64, arm64 on arm). Nothing is pushed here.
+  #    Cache scopes (amd64 / arm64) are written here and read by the push job.
+  # ---------------------------------------------------------------------------
+  scan:
+    name: Build & scan (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # only needed by upload-sarif on private repos
+    strategy:
+      fail-fast: false # let both architectures report even if one fails
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-26.04-arm # native arm64, no QEMU emulation
+
+    steps:
+      - name: Checkout git repo
+        uses: *checkout
+
+      - name: Set up Docker Buildx
+        uses: &setupBuildx docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Docker Build ${{ matrix.arch }} for scanning
+        uses: &buildPush docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          load: true
+          tags: scan-${{ matrix.arch }}:${{ github.run_id }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+          platforms: linux/${{ matrix.arch }}
+
+      - name: Run Trivy for all CVEs (non-blocking)
+        uses: &trivy aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: scan-${{ matrix.arch }}:${{ github.run_id }}
+          exit-code: 0
+          format: table
+
+      - name: Run Trivy blocking scan (fixable CRITICAL)
+        uses: *trivy
+        with:
+          image-ref: scan-${{ matrix.arch }}:${{ github.run_id }}
+          exit-code: 1
+          ignore-unfixed: true
+          severity: CRITICAL
+          format: sarif
+          limit-severities-for-sarif: true
+          output: trivy-${{ matrix.arch }}.sarif
+
+      - name: Upload Trivy results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: ${{ !cancelled() && hashFiles('trivy-*.sarif') != '' }}
+        with:
+          sarif_file: trivy-${{ matrix.arch }}.sarif
+          category: trivy-${{ matrix.arch }}
+
+  # ---------------------------------------------------------------------------
+  # 2. Push the multi-arch image. Only runs if every scan leg passed.
+  #    All layers should come from the caches written by the scan job.
+  # ---------------------------------------------------------------------------
+  push:
+    name: Push image
+    needs: [test, lint, scan, sonar]
+    # Sonar is skipped on tags by design. Without this condition, that skip would also skip the push.
+    if: >-
+      ${{ !cancelled() &&
+          needs.test.result == 'success' &&
+          needs.lint.result == 'success' &&
+          needs.scan.result == 'success' &&
+          (needs.sonar.result == 'success' ||
+           (github.ref_type == 'tag' && needs.sonar.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tags: ${{ steps.docker_meta.outputs.tags }}
+      labels: ${{ steps.docker_meta.outputs.labels }}
+
+    steps:
+      # Fallback only: needed if a cache miss forces an arm64 RUN step to execute
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: *setupBuildx
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker meta
+        id: docker_meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ vars.PACKAGE_ADDRESS }}
+          flavor: |
+            latest=false
+          tags: |
+            type=sha
+            type=sha,format=long,prefix=,enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=build-${{ github.run_number }},enable={{is_default_branch}}
+            type=ref,event=pr
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+
+      - name: Docker Push
+        uses: *buildPush
+        with:
+          push: true
+          tags: ${{ steps.docker_meta.outputs.tags }}
+          labels: ${{ steps.docker_meta.outputs.labels }}
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
+          platforms: linux/amd64,linux/arm64
+
+  # ---------------------------------------------------------------------------
+  # 3. On pull requests, post the pushed tags as a comment.
+  # ---------------------------------------------------------------------------
+  pr-comment:
+    name: Comment image tags on PR
+    if: github.event_name == 'pull_request'
+    needs: push
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Find comment for image tags
+        uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
+        id: fc
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: Docker image tag(s) pushed
+
+      - name: Create or update comment for image tags
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ steps.fc.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            Docker image tag(s) pushed:
+            ```text
+            ${{ needs.push.outputs.tags }}
+            ```
+
+            Labels added to images:
+            ```text
+            ${{ needs.push.outputs.labels }}
+            ```
+          edit-mode: replace
+
+  # ---------------------------------------------------------------------------
+  # 4. Merge gate. This is the check to require on main. It always runs and fails
+  #    unless every check job succeeded, because GitHub treats a skipped
+  #    required check as passed.
+  # ---------------------------------------------------------------------------
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [test, lint, sonar, scan, push]
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Check that every job succeeded
+        env:
+          TEST: ${{ needs.test.result }}
+          LINT: ${{ needs.lint.result }}
+          SONAR: ${{ needs.sonar.result }}
+          SCAN: ${{ needs.scan.result }}
+          PUSH: ${{ needs.push.result }}
+          IS_TAG: ${{ github.ref_type == 'tag' }}
+        run: |
+          # Sonar does not run on tags.
+          if [ "$IS_TAG" = "true" ] && [ "$SONAR" = "skipped" ]; then SONAR=success; fi
+          failed=0
+          for job in TEST LINT SONAR SCAN PUSH; do
+            echo "$job: ${!job}"
+            [ "${!job}" = "success" ] || failed=1
+          done
+          exit $failed
