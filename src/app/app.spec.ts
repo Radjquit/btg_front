@@ -5,7 +5,7 @@ import { TestHttpButton } from './test-http-button/test-http-button';
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App, TestHttpButton]
+      imports: [App, TestHttpButton],
     }).compileComponents();
   });
 
