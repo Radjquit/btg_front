@@ -13,7 +13,12 @@ COPY . .
 RUN npm run build
 
 # ---------- Run stage ----------
-FROM node:26.15.1-alpine
+# The pipeline always rebuilds the stage named "final", to get the latest security updates.
+FROM node:26.15.1-alpine AS final
+
+# npm isn't needed to run the server, and its own packages have vulnerabilities.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 ENV NODE_ENV=production \
     PORT=4000
