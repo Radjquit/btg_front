@@ -31,7 +31,7 @@ jobs:
       contents: read
     uses: Radjquit/btg_shared/.github/workflows/node-lint.yml@main
 
-  # Not on tags, nor on pull requests from forks, which can't read the token.
+  # Not on tags, nor on pull requests from forks, which can't sign in to SonarQube Cloud.
   sonar:
     name: Sonar
     if: >-
@@ -41,9 +41,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      id-token: write
     uses: Radjquit/btg_shared/.github/workflows/node-sonar.yml@main
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   # Builds and scans the image for each architecture. Nothing is pushed here.
   scan:
