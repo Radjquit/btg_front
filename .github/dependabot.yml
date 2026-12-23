@@ -24,3 +24,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new major version of Node is our decision.
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
