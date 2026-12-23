@@ -1,7 +1,7 @@
-ARG TOOLCHAIN_VERSION=26
+# The pipeline tests with the Node version written here. Dependabot updates both FROM lines together.
 
 # ---------- Build stage ----------
-FROM node:${TOOLCHAIN_VERSION}-alpine AS build
+FROM node:26.15.1-alpine AS build
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build
 
 # ---------- Run stage ----------
-FROM node:${TOOLCHAIN_VERSION}-alpine
+FROM node:26.15.1-alpine
 
 ENV NODE_ENV=production \
     PORT=4000
