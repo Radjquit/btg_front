@@ -1,9 +1,12 @@
 import { Component, signal } from '@angular/core';
-import { TestHttpButton } from './test-http-button/test-http-button';
+import { Health } from './health-checks/health/health';
+import { Liveness } from './health-checks/liveness/liveness';
+import { ReadinessDetails } from './health-checks/readiness-details/readiness-details';
+import { Readiness } from './health-checks/readiness/readiness';
 
 @Component({
   selector: 'app-root',
-  imports: [TestHttpButton],
+  imports: [Health, Liveness, Readiness, ReadinessDetails],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

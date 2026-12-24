@@ -1,5 +1,9 @@
 # BeeTeaGether_Front
 
+Documentation:
+
+- [Local development](docs/local-development.md): run the front with the backend, and how the `/api` proxy works.
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.

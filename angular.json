@@ -67,7 +67,8 @@
               "buildTarget": "front_BTG:build:production"
             },
             "development": {
-              "buildTarget": "front_BTG:build:development"
+              "buildTarget": "front_BTG:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

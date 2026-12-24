@@ -11,6 +11,6 @@ describe('main', () => {
   it('should start the application in app-root', async () => {
     await import('./main');
 
-    await vi.waitFor(() => expect(root.querySelector('h2')?.textContent).toBe('HTTP Test'));
+    await vi.waitFor(() => expect(root.querySelector('h2')?.textContent).toBe('Health'));
   });
 });
