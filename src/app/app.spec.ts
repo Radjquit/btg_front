@@ -1,24 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { TestHttpButton } from './test-http-button/test-http-button';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App, TestHttpButton],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', () => {
+  it('should show the four health checks', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h2')?.textContent).toContain('HTTP Test');
+
+    const element = fixture.nativeElement as HTMLElement;
+    const titles = [...element.querySelectorAll('h2')].map((title) => title.textContent);
+    expect(titles).toEqual(['Health', 'Liveness', 'Readiness', 'Readiness details']);
   });
 });

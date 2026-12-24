@@ -1,0 +1,14 @@
+<section class="card">
+  <h2>Health</h2>
+
+  <button type="button" (click)="ping()" [disabled]="response.isLoading()">Ping</button>
+
+  @if (result(); as result) {
+    <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
+      @if (result.status) {
+        <strong class="result__status">{{ result.status }}</strong>
+      }
+      <code class="result__body">{{ result.body }}</code>
+    </div>
+  }
+</section>
