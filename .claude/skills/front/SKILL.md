@@ -5,7 +5,7 @@ description: Conventions for the BTG front (Angular) - signals, French and Engli
 
 # Work on the front
 
-Look at `src/app/health-checks` first: it shows the expected style of components and tests.
+Look at `src/app/health-checks` for an example of signals, requests and tests. For texts, colors and accessibility, follow this skill rather than the existing code.
 
 ## Components
 
