@@ -1,9 +1,27 @@
 # Local development
 
+This page explains how to run, test and format the front on your computer, and how it reaches the backend.
+
+## Requirements
+
+- Node, in the version written in the `FROM` lines of the `Dockerfile`. The pipeline uses the same one.
+- The dependencies, installed as in the pipeline: `npm ci --ignore-scripts`.
+
 ## Run the front with the backend
 
 1. Start the backend (`btg_back`). It listens on `http://localhost:8080`.
 2. In `btg_front`, run `npm start` and open `http://localhost:4200`.
+
+## Test and format
+
+| Command                     | What it does                                          |
+| --------------------------- | ----------------------------------------------------- |
+| `npm test`                  | Runs the tests again after each change                |
+| `npm test -- --watch=false` | Runs the tests once                                   |
+| `npm run format`            | Formats the files                                     |
+| `npm run lint`              | Looks for mistakes, including some accessibility ones |
+
+The pipeline fails if a test fails, if a file isn't formatted or if the linter finds an error. Run them before each commit.
 
 ## How the front reaches the backend
 
