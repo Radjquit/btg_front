@@ -1,6 +1,6 @@
 # btg_front
 
-The BeeTeaGether website, built with Angular and rendered on the server.
+The BTG website, built with Angular and rendered on the server.
 
 ## Documentation
 

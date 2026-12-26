@@ -1,6 +1,6 @@
 ---
 name: front
-description: Conventions for the BeeTeaGether front (Angular) - signals, French and English texts, RGAA accessibility, color modes, server-side rendering and tests. Use when creating or changing components, templates or styles in btg_front.
+description: Conventions for the BTG front (Angular) - signals, French and English texts, RGAA accessibility, color modes, server-side rendering and tests. Use when creating or changing components, templates or styles in btg_front.
 ---
 
 # Work on the front

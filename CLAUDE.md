@@ -1,6 +1,6 @@
 # btg_front
 
-The BeeTeaGether website: Angular 22 with server-side rendering, served by Express.
+The BTG website: Angular 22 with server-side rendering, served by Express.
 
 The shared rules and the workflow are in `btg_shared/CLAUDE.md`, next to this repository. Read the `front` skill (`.claude/skills/front/SKILL.md`) before changing the application.
 
