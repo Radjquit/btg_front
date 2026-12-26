@@ -1,6 +1,6 @@
 ---
 name: front
-description: Conventions for the BTG front (Angular) - signals, French and English texts, RGAA accessibility, color modes, server-side rendering and tests. Use when creating or changing components, templates or styles in btg_front.
+description: Conventions for the BTG front (Angular) - signals, French and English texts, RGAA accessibility, responsive layout, color modes, server-side rendering and tests. Use when creating or changing components, templates or styles in btg_front.
 ---
 
 # Work on the front
@@ -12,11 +12,11 @@ Look at `src/app/health-checks` first: it shows the expected style of components
 - Standalone components, one per folder, with the `app-` prefix. No NgModule.
 - Use `input()`, `output()`, `inject()`, and `@if`, `@for` and `@switch` in templates.
 - Put logic in the class. Templates only display.
-- Don't create a service, a base class or a shared component before two places need it.
+- Create a service or a shared component when it makes the code easier to read.
 
 ## State: signals, without zone.js
 
-The application is moving to zoneless ([btg_front #31](https://github.com/Radjquit/btg_front/issues/31)). Write every new component so that it already works that way:
+Every component must work without `zone.js`:
 
 - Everything a template displays comes from a signal: `signal`, `computed`, `input`, or `httpResource` to read data.
 - Never rely on `setTimeout`, a promise or a subscription to refresh the page. Write the result in a signal.
@@ -26,7 +26,7 @@ The application is moving to zoneless ([btg_front #31](https://github.com/Radjqu
 ## French and English
 
 - Every text a user can read exists in French and in English. That includes `aria-label`, `alt`, `title`, error messages and the page title.
-- Use the translation system of the project. It doesn't exist yet: it is the subject of [#31](https://github.com/Radjquit/btg_front/issues/31). Until then, write the texts in English and don't build your own system.
+- Use the translation system of the project. Never write a text directly in a component, and don't build another system.
 - The `lang` attribute of the page matches the language displayed.
 - Don't build a sentence by joining translated pieces. Format dates and numbers for the language.
 - French texts are often longer: check that the layout still holds.
@@ -47,10 +47,17 @@ The target is the [RGAA](https://accessibilite.numerique.gouv.fr/), level AA, in
 
 Use ARIA only when HTML has no element for the need. `npm run lint` finds some of these problems, not all.
 
+## Responsive
+
+- Every page must work on a smartphone screen as well as on a computer screen, with no horizontal scrolling.
+- Write the styles for the small screen first, then add `@media (min-width: …)` rules for larger ones.
+- Prefer flexible layouts (flexbox, grid, `rem`, `%`) to fixed widths.
+- Everything must be usable by touch: large enough buttons with space between them, and nothing that only works on hover.
+
 ## Color modes: light, dark and accessible
 
 - Every screen must work in the three modes. The accessible mode is also for color-blind users.
-- Use the CSS variables of the theme, named after their role (`--color-text`), not their value. They don't exist yet: they are the subject of [#9](https://github.com/Radjquit/btg_front/issues/9). Until then, group the colors of a component as CSS variables at the top of its stylesheet.
+- Use the CSS variables of the theme, named after their role (`--color-text`), not their value. Never write a color directly in a component.
 - Check the contrast in each mode.
 
 ## Server-side rendering

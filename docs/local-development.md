@@ -12,15 +12,6 @@ This page explains how to run, test and format the front on your computer, and h
 1. Start the backend (`btg_back`). It listens on `http://localhost:8080`.
 2. In `btg_front`, run `npm start` and open `http://localhost:4200`.
 
-## Run the production version
-
-```bash
-npm run build
-npm run serve:ssr:front_BTG
-```
-
-Open `http://localhost:4000`. `http://localhost:4000/health` must answer `{"status":"ok"}`. This version has no `/api` proxy, so the calls to the backend fail.
-
 ## Test and format
 
 | Command                     | What it does                                          |
