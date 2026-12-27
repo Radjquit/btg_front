@@ -7,7 +7,10 @@ import {
   Signal,
   signal,
 } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+
+import { EN } from './translations/en';
+import { FR } from './translations/fr';
+import { Translations } from './translations/translations';
 
 /** Languages of the site. */
 export type Language = 'fr' | 'en';
@@ -18,6 +21,8 @@ export const DEFAULT_LANGUAGE: Language = 'fr';
 /** Key of the chosen language in `localStorage`. */
 export const LANGUAGE_STORAGE_KEY = 'language';
 
+const TRANSLATIONS: Record<Language, Translations> = { fr: FR, en: EN };
+
 /**
  * Language displayed by the site. Starts with the default one, then restores the saved choice in
  * the browser. Keeps the `lang` attribute of the page up to date.
@@ -25,7 +30,6 @@ export const LANGUAGE_STORAGE_KEY = 'language';
 @Service()
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
-  private readonly translate = inject(TranslateService);
   private readonly language = signal(DEFAULT_LANGUAGE);
 
   /** Language displayed. */
@@ -33,6 +37,9 @@ export class LanguageService {
 
   /** Language that `toggle` switches to. */
   readonly other: Signal<Language> = computed(() => (this.language() === 'fr' ? 'en' : 'fr'));
+
+  /** Texts of the site, in the language displayed. */
+  readonly texts: Signal<Translations> = computed(() => TRANSLATIONS[this.language()]);
 
   constructor() {
     this.show(DEFAULT_LANGUAGE);
@@ -53,7 +60,6 @@ export class LanguageService {
 
   private show(language: Language): void {
     this.language.set(language);
-    this.translate.use(language);
     this.document.documentElement.lang = language;
   }
 }

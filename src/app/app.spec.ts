@@ -2,7 +2,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { App } from './app';
-import { provideTranslations } from './language/provide-translations';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -10,7 +9,7 @@ describe('App', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClientTesting(), provideTranslations()],
+      providers: [provideHttpClientTesting()],
     });
     fixture = TestBed.createComponent(App);
     element = fixture.nativeElement;

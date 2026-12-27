@@ -3,7 +3,9 @@ import { Translations } from './translations';
 /** English texts of the site. */
 export const EN: Translations = {
   languageToggle: {
-    label: 'Français',
+    label: 'English',
+    french: 'FR',
+    english: 'EN',
   },
   healthChecks: {
     health: 'Health',

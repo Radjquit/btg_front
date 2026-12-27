@@ -1,17 +1,19 @@
-import { Component, inject } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { LanguageService } from '../language';
 
-/** Button that switches between French and English. Shows the language it switches to. */
+/** Switch between French, on the left, and English, on the right. */
 @Component({
   selector: 'app-language-toggle',
-  imports: [TranslatePipe],
   templateUrl: './language-toggle.html',
   styleUrl: './language-toggle.css',
 })
 export class LanguageToggle {
-  protected readonly language = inject(LanguageService);
+  private readonly language = inject(LanguageService);
+
+  protected readonly texts = this.language.texts;
+
+  protected readonly isEnglish = computed(() => this.language.current() === 'en');
 
   /** Switches to the other language. */
   toggle(): void {

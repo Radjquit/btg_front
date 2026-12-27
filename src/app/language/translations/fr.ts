@@ -4,6 +4,8 @@ import { Translations } from './translations';
 export const FR: Translations = {
   languageToggle: {
     label: 'English',
+    french: 'FR',
+    english: 'EN',
   },
   healthChecks: {
     health: 'Santé',

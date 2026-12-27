@@ -1,16 +1,17 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { LanguageService } from '../../language/language';
 import { toPingResult } from '../ping-result';
 
 /** Pings GET /api/actuator/health. */
 @Component({
   selector: 'app-health',
-  imports: [TranslatePipe],
   templateUrl: './health.html',
   styleUrl: '../health-checks.css',
 })
 export class Health {
+  protected readonly texts = inject(LanguageService).texts;
+
   /** Number of pings. Each change sends a new request. */
   private readonly pings = signal(0);
 

@@ -2,7 +2,6 @@ import { Component, inject, PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LANGUAGE_STORAGE_KEY, LanguageService } from './language';
-import { provideTranslations } from './provide-translations';
 
 /** The service restores the saved language after a render, so the tests need a component. */
 @Component({ selector: 'app-host', template: '{{ language.current() }}' })
@@ -34,7 +33,6 @@ describe('LanguageService', () => {
 
   beforeEach(() => {
     reset();
-    TestBed.configureTestingModule({ providers: [provideTranslations()] });
   });
 
   afterEach(reset);

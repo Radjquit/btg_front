@@ -1,8 +1,8 @@
 <section class="card">
-  <h2>{{ 'healthChecks.health' | translate }}</h2>
+  <h2>{{ texts().healthChecks.health }}</h2>
 
   <button type="button" (click)="ping()" [disabled]="response.isLoading()">
-    {{ 'healthChecks.ping' | translate }}
+    {{ texts().healthChecks.ping }}
   </button>
 
   @if (result(); as result) {
@@ -10,9 +10,7 @@
       @if (result.status) {
         <strong class="result__status">{{ result.status }}</strong>
       }
-      <code class="result__body">{{
-        result.body ?? ('healthChecks.unreachable' | translate)
-      }}</code>
+      <code class="result__body">{{ result.body ?? texts().healthChecks.unreachable }}</code>
     </div>
   }
 </section>

@@ -1,7 +1,46 @@
 /* Large enough to be used by touch. */
 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 1rem;
-  font-size: 1rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 0.125rem solid currentColor;
+  outline-offset: 0.125rem;
+}
+
+.track {
+  box-sizing: border-box;
+  width: 3rem;
+  padding: 0.125rem;
+  border: 0.125rem solid currentColor;
+  border-radius: 1rem;
+}
+
+/* Drawn with its border: forced colors remove backgrounds, not borders. */
+.thumb {
+  display: block;
+  width: 0;
+  border: 0.5rem solid currentColor;
+  border-radius: 50%;
+}
+
+/* The width of the track, without its borders, its padding and the thumb. */
+button[aria-checked='true'] .thumb {
+  transform: translateX(1.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb {
+    transition: transform 0.2s;
+  }
 }

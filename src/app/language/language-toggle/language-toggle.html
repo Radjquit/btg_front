@@ -1,3 +1,12 @@
-<button type="button" [lang]="language.other()" (click)="toggle()">
-  {{ 'languageToggle.label' | translate }}
+<button
+  type="button"
+  role="switch"
+  lang="en"
+  [attr.aria-checked]="isEnglish()"
+  [attr.aria-label]="texts().languageToggle.label"
+  (click)="toggle()"
+>
+  <span>{{ texts().languageToggle.french }}</span>
+  <span class="track"><span class="thumb"></span></span>
+  <span>{{ texts().languageToggle.english }}</span>
 </button>

@@ -3,7 +3,6 @@ import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LanguageService } from '../language/language';
-import { provideTranslations } from '../language/provide-translations';
 import { Health } from './health/health';
 import { Liveness } from './liveness/liveness';
 import { ReadinessDetails } from './readiness-details/readiness-details';
@@ -44,7 +43,7 @@ let http: HttpTestingController;
 
 function setUp(component: Type<unknown>): void {
   TestBed.configureTestingModule({
-    providers: [provideHttpClientTesting(), provideTranslations()],
+    providers: [provideHttpClientTesting()],
   });
   http = TestBed.inject(HttpTestingController);
   fixture = TestBed.createComponent(component);
