@@ -1,14 +1,19 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { LanguageService } from '../../language/language';
+import { PingButton } from '../ping-button/ping-button';
 import { toPingResult } from '../ping-result';
 
 /** Pings GET /api/actuator/health/readiness-details with HTTP Basic (user "user"). */
 @Component({
   selector: 'app-readiness-details',
+  imports: [PingButton],
   templateUrl: './readiness-details.html',
   styleUrl: '../health-checks.css',
 })
 export class ReadinessDetails {
+  protected readonly texts = inject(LanguageService).texts;
+
   /** Password typed by the developer. */
   readonly password = signal('');
 

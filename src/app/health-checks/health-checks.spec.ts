@@ -2,6 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { LanguageService } from '../language/language';
 import { Health } from './health/health';
 import { Liveness } from './liveness/liveness';
 import { ReadinessDetails } from './readiness-details/readiness-details';
@@ -9,17 +10,29 @@ import { Readiness } from './readiness/readiness';
 
 interface HealthCheck {
   name: string;
+  frenchName: string;
   component: Type<unknown>;
   url: string;
 }
 
 const PUBLIC_CHECKS: HealthCheck[] = [
-  { name: 'Health', component: Health, url: '/api/actuator/health' },
-  { name: 'Liveness', component: Liveness, url: '/api/actuator/health/liveness' },
-  { name: 'Readiness', component: Readiness, url: '/api/actuator/health/readiness' },
+  { name: 'Health', frenchName: 'Santé', component: Health, url: '/api/actuator/health' },
+  {
+    name: 'Liveness',
+    frenchName: 'Vivacité',
+    component: Liveness,
+    url: '/api/actuator/health/liveness',
+  },
+  {
+    name: 'Readiness',
+    frenchName: 'Disponibilité',
+    component: Readiness,
+    url: '/api/actuator/health/readiness',
+  },
 ];
 const DETAILS: HealthCheck = {
   name: 'Readiness details',
+  frenchName: 'Détails de la disponibilité',
   component: ReadinessDetails,
   url: '/api/actuator/health/readiness-details',
 };
@@ -29,7 +42,9 @@ let element: HTMLElement;
 let http: HttpTestingController;
 
 function setUp(component: Type<unknown>): void {
-  TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideHttpClientTesting()],
+  });
   http = TestBed.inject(HttpTestingController);
   fixture = TestBed.createComponent(component);
   element = fixture.nativeElement;
@@ -50,17 +65,24 @@ async function settle(): Promise<void> {
   fixture.detectChanges();
 }
 
+async function switchToEnglish(): Promise<void> {
+  TestBed.inject(LanguageService).toggle();
+  await settle();
+}
+
 function text(selector: string): string | undefined {
   return element.querySelector(selector)?.textContent?.trim();
 }
 
-describe.each([...PUBLIC_CHECKS, DETAILS])('$name', ({ name, component, url }) => {
+afterEach(() => localStorage.clear());
+
+describe.each([...PUBLIC_CHECKS, DETAILS])('$name', ({ name, frenchName, component, url }) => {
   beforeEach(() => setUp(component));
   afterEach(() => http.verify());
 
   it('should show its title and send nothing before the first ping', () => {
-    expect(text('h2')).toBe(name);
-    expect(button().textContent).toContain('Ping');
+    expect(text('h2')).toBe(frenchName);
+    expect(button().textContent).toContain('Tester');
     http.expectNone(url);
     expect(element.querySelector('.result')).toBeNull();
   });
@@ -103,6 +125,18 @@ describe.each([...PUBLIC_CHECKS, DETAILS])('$name', ({ name, component, url }) =
     await settle();
 
     expect(element.querySelector('.result__status')).toBeNull();
+    expect(text('.result--error .result__body')).toBe('Serveur injoignable');
+  });
+
+  it('should show its texts in English after switching', async () => {
+    ping();
+    http.expectOne(url).error(new ProgressEvent('error'));
+    await settle();
+
+    await switchToEnglish();
+
+    expect(text('h2')).toBe(name);
+    expect(button().textContent).toContain('Ping');
     expect(text('.result--error .result__body')).toBe('Backend unreachable');
   });
 
@@ -140,6 +174,13 @@ describe('Readiness details login', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
   }
+
+  it('should label the password in French, then in English after switching', async () => {
+    expect(text('label')).toBe('Mot de passe');
+
+    await switchToEnglish();
+    expect(text('label')).toBe('Password');
+  });
 
   it('should send the typed password as basic auth', () => {
     typePassword('secret');

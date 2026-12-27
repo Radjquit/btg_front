@@ -1,14 +1,19 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { LanguageService } from '../../language/language';
+import { PingButton } from '../ping-button/ping-button';
 import { toPingResult } from '../ping-result';
 
 /** Pings GET /api/actuator/health/liveness. */
 @Component({
   selector: 'app-liveness',
+  imports: [PingButton],
   templateUrl: './liveness.html',
   styleUrl: '../health-checks.css',
 })
 export class Liveness {
+  protected readonly texts = inject(LanguageService).texts;
+
   /** Number of pings. Each change sends a new request. */
   private readonly pings = signal(0);
 

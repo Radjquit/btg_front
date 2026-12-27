@@ -1,7 +1,7 @@
 <section class="card">
-  <h2>Readiness details</h2>
+  <h2>{{ texts().healthChecks.readinessDetails }}</h2>
   <label>
-    Password
+    {{ texts().healthChecks.password }}
     <input
       #input
       type="password"
@@ -11,14 +11,14 @@
     />
   </label>
 
-  <button type="button" (click)="ping()" [disabled]="response.isLoading()">Ping</button>
+  <app-ping-button [loading]="response.isLoading()" (ping)="ping()" />
 
   @if (result(); as result) {
     <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
       @if (result.status) {
         <strong class="result__status">{{ result.status }}</strong>
       }
-      <code class="result__body">{{ result.body }}</code>
+      <code class="result__body">{{ result.body ?? texts().healthChecks.unreachable }}</code>
     </div>
   }
 </section>
