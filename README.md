@@ -9,6 +9,7 @@ The BTG website, built with Angular and rendered on the server.
 | Page                               | Content                                                                              |
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
 | [Color modes](docs/color-modes.md) | How the light, dark and accessible modes work, and how to use or change their colors |
+| [Language](docs/language.md)       | How the site switches between French and English, and how to add or change a text    |
 
 ### Generic features
 
