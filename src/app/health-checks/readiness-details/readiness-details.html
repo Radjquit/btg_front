@@ -1,24 +1,23 @@
 <section class="card">
-  <h2>{{ texts().healthChecks.readinessDetails }}</h2>
+  <h2 id="readiness-details-title">{{ texts().healthChecks.readinessDetails }}</h2>
   <label>
     {{ texts().healthChecks.password }}
     <input
       #input
       type="password"
       autocomplete="off"
+      [attr.aria-invalid]="passwordRejected() || null"
+      [attr.aria-describedby]="passwordRejected() ? 'readiness-details-result' : null"
       [value]="password()"
       (input)="password.set(input.value)"
     />
   </label>
 
-  <app-ping-button [loading]="response.isLoading()" (ping)="ping()" />
+  <app-ping-button
+    titleId="readiness-details-title"
+    [loading]="response.isLoading()"
+    (ping)="ping()"
+  />
 
-  @if (result(); as result) {
-    <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
-      @if (result.status) {
-        <strong class="result__status">{{ result.status }}</strong>
-      }
-      <code class="result__body">{{ result.body ?? texts().healthChecks.unreachable }}</code>
-    </div>
-  }
+  <app-ping-result-view id="readiness-details-result" [result]="result()" />
 </section>

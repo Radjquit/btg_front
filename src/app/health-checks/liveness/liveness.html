@@ -1,14 +1,7 @@
 <section class="card">
-  <h2>{{ texts().healthChecks.liveness }}</h2>
+  <h2 id="liveness-title">{{ texts().healthChecks.liveness }}</h2>
 
-  <app-ping-button [loading]="response.isLoading()" (ping)="ping()" />
+  <app-ping-button titleId="liveness-title" [loading]="response.isLoading()" (ping)="ping()" />
 
-  @if (result(); as result) {
-    <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
-      @if (result.status) {
-        <strong class="result__status">{{ result.status }}</strong>
-      }
-      <code class="result__body">{{ result.body ?? texts().healthChecks.unreachable }}</code>
-    </div>
-  }
+  <app-ping-result-view [result]="result()" />
 </section>

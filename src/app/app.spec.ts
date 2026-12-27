@@ -35,6 +35,31 @@ describe('App', () => {
     expect(titles()).toEqual(['Health', 'Liveness', 'Readiness', 'Readiness details']);
   });
 
+  it('should have one main heading, in both languages', async () => {
+    const headings = () => [...element.querySelectorAll('h1')].map((h1) => h1.textContent.trim());
+    expect(headings()).toEqual(['État du serveur']);
+    expect(element.querySelector('main')?.firstElementChild?.tagName).toBe('H1');
+
+    await switchLanguage();
+
+    expect(headings()).toEqual(['Backend status']);
+  });
+
+  it('should set the page title, in both languages', async () => {
+    expect(document.title).toBe('État du serveur - BTG');
+
+    await switchLanguage();
+
+    expect(document.title).toBe('Backend status - BTG');
+  });
+
+  it('should never use the same id twice', () => {
+    const ids = [...element.querySelectorAll('[id]')].map(({ id }) => id);
+
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('should keep the typed password and the displayed result after switching', async () => {
     const details = element.querySelector('app-readiness-details')!;
     const password = details.querySelector('input')!;

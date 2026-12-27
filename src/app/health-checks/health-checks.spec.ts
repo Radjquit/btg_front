@@ -74,6 +74,16 @@ function text(selector: string): string | undefined {
   return element.querySelector(selector)?.textContent?.trim();
 }
 
+function status(): HTMLElement | null {
+  return element.querySelector<HTMLElement>('[role=status]');
+}
+
+/** Name that a screen reader gives to the button, from the elements of its `aria-labelledby`. */
+function buttonName(): string {
+  const ids = button().getAttribute('aria-labelledby')?.split(' ') ?? [];
+  return ids.map((id) => text(`#${id}`)).join(' ');
+}
+
 afterEach(() => localStorage.clear());
 
 describe.each([...PUBLIC_CHECKS, DETAILS])('$name', ({ name, frenchName, component, url }) => {
@@ -87,16 +97,70 @@ describe.each([...PUBLIC_CHECKS, DETAILS])('$name', ({ name, frenchName, compone
     expect(element.querySelector('.result')).toBeNull();
   });
 
+  it('should name the button after the health check, in both languages', async () => {
+    expect(buttonName()).toBe(`Tester ${frenchName}`);
+
+    await switchToEnglish();
+
+    expect(buttonName()).toBe(`Ping ${name}`);
+  });
+
   it('should send a GET request and disable the button while loading', async () => {
     ping();
 
     const pending = http.expectOne(url);
     expect(pending.request.method).toBe('GET');
-    expect(button().disabled).toBe(true);
+    expect(button().getAttribute('aria-disabled')).toBe('true');
 
     pending.flush('{"status":"UP"}');
     await settle();
+    expect(button().getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('should keep the focus on the button and ignore a click while loading', async () => {
+    button().focus();
+    ping();
     expect(button().disabled).toBe(false);
+    expect(document.activeElement).toBe(button());
+
+    ping();
+
+    http.expectOne(url).flush('');
+    await settle();
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('should announce the result in a status region that is empty before the first ping', async () => {
+    const region = status();
+    expect(region).not.toBeNull();
+    expect(region?.textContent.trim()).toBe('');
+
+    ping();
+    http.expectOne(url).flush('{"status":"UP"}');
+    await settle();
+
+    expect(status()).toBe(region);
+    expect(region?.textContent).toContain('{"status":"UP"}');
+  });
+
+  it('should start a success with a word, in both languages', async () => {
+    ping();
+    http.expectOne(url).flush('{"status":"UP"}');
+    await settle();
+    expect(text('.result--success')).toBe('Succès 200 {"status":"UP"}');
+
+    await switchToEnglish();
+    expect(text('.result--success')).toBe('Success 200 {"status":"UP"}');
+  });
+
+  it('should start a failure with a word, in both languages', async () => {
+    ping();
+    http.expectOne(url).error(new ProgressEvent('error'));
+    await settle();
+    expect(text('.result--error')).toBe('Échec Serveur injoignable');
+
+    await switchToEnglish();
+    expect(text('.result--error')).toBe('Failure Backend unreachable');
   });
 
   it('should show the status and the raw body of a success', async () => {
@@ -180,6 +244,43 @@ describe('Readiness details login', () => {
 
     await switchToEnglish();
     expect(text('label')).toBe('Password');
+  });
+
+  function expectNoPasswordError(): void {
+    const input = element.querySelector('input')!;
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  }
+
+  it('should link the error to the password after a 401, until the next result', async () => {
+    expectNoPasswordError();
+
+    ping();
+    http.expectOne(DETAILS.url).flush('', { status: 401, statusText: 'Unauthorized' });
+    await settle();
+
+    const input = element.querySelector('input')!;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    const description = document.getElementById(input.getAttribute('aria-describedby') ?? '');
+    expect(description).not.toBeNull();
+    expect(description).toBe(status());
+    expect(description?.textContent).toContain('401');
+
+    ping();
+    http.expectOne(DETAILS.url).flush('{"status":"UP"}');
+    await settle();
+    expectNoPasswordError();
+  });
+
+  it('should not link another error to the password', async () => {
+    ping();
+    http
+      .expectOne(DETAILS.url)
+      .flush('{"status":"DOWN"}', { status: 503, statusText: 'Service Unavailable' });
+    await settle();
+
+    expect(text('.result--error .result__status')).toBe('503');
+    expectNoPasswordError();
   });
 
   it('should send the typed password as basic auth', () => {

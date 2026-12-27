@@ -1,0 +1,22 @@
+.result {
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid;
+  border-radius: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.result--success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-background);
+}
+
+.result--error {
+  border-color: var(--color-error-border);
+  background: var(--color-error-background);
+}
+
+.result__outcome,
+.result__status {
+  margin-right: 0.5rem;
+}

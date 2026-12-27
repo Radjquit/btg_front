@@ -2,6 +2,10 @@ import { Translations } from './translations';
 
 /** French texts of the site. */
 export const FR: Translations = {
+  page: {
+    title: 'État du serveur - BTG',
+    heading: 'État du serveur',
+  },
   languageToggle: {
     label: 'English',
     french: 'FR',
@@ -14,6 +18,8 @@ export const FR: Translations = {
     readinessDetails: 'Détails de la disponibilité',
     password: 'Mot de passe',
     ping: 'Tester',
+    success: 'Succès',
+    failure: 'Échec',
     unreachable: 'Serveur injoignable',
   },
 };

@@ -1,1 +1,46 @@
-/* You can add global styles to this file, and also import other style files */
+/* Colors, named after their role. Components only use these variables. */
+:root {
+  --color-background: #ffffff;
+  --color-text: #1f2937;
+  --color-border: #6b7280;
+  --color-success-background: #d1fae5;
+  --color-success-border: #047857;
+  --color-error-background: #fee2e2;
+  --color-error-border: #b91c1c;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}
+
+/* Large enough to be used by touch. */
+button,
+input {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* The text keeps a contrast of 5.6:1 on the background. */
+button[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 0.125rem solid var(--color-text);
+  outline-offset: 0.125rem;
+}
