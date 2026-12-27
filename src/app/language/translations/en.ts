@@ -11,6 +11,12 @@ export const EN: Translations = {
     french: 'FR',
     english: 'EN',
   },
+  colorMode: {
+    label: 'Colors',
+    light: 'Light',
+    dark: 'Dark',
+    accessible: 'Accessible',
+  },
   healthChecks: {
     health: 'Health',
     liveness: 'Liveness',

@@ -16,7 +16,10 @@ describe('App', () => {
     await fixture.whenStable();
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-color-mode');
+  });
 
   function titles(): string[] {
     return [...element.querySelectorAll('h2')].map((title) => title.textContent.trim());
@@ -76,6 +79,28 @@ describe('App', () => {
     await switchLanguage();
 
     expect(details.querySelector('h2')?.textContent.trim()).toBe('Readiness details');
+    expect(details.querySelector('input')?.value).toBe('secret');
+    expect(details.querySelector('.result__body')?.textContent).toBe('{"status":"UP"}');
+  });
+
+  it('should keep the typed password and the displayed result after changing the colors', async () => {
+    const dark = element.querySelector<HTMLInputElement>('header input[value=dark]');
+    expect(dark, 'the button of the dark mode').not.toBeNull();
+    const details = element.querySelector('app-readiness-details')!;
+    const password = details.querySelector('input')!;
+    password.value = 'secret';
+    password.dispatchEvent(new Event('input'));
+    details.querySelector('button')!.click();
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/actuator/health/readiness-details')
+      .flush('{"status":"UP"}');
+    await fixture.whenStable();
+
+    dark!.click();
+    await fixture.whenStable();
+
+    expect(document.documentElement.getAttribute('data-color-mode')).toBe('dark');
     expect(details.querySelector('input')?.value).toBe('secret');
     expect(details.querySelector('.result__body')?.textContent).toBe('{"status":"UP"}');
   });

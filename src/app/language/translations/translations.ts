@@ -12,6 +12,13 @@ export interface Translations {
     french: string;
     english: string;
   };
+  colorMode: {
+    /** Accessible name of the group of buttons. Not visible. */
+    label: string;
+    light: string;
+    dark: string;
+    accessible: string;
+  };
   healthChecks: {
     health: string;
     liveness: string;

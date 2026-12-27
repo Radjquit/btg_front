@@ -1,7 +1,7 @@
 .result {
   margin-top: 0.75rem;
   padding: 0.5rem;
-  border: 1px solid;
+  border: var(--border-width) solid;
   border-radius: 0.25rem;
   overflow-wrap: anywhere;
 }

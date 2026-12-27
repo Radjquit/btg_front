@@ -20,7 +20,8 @@ The pipeline runs the tests, `npm run format:check` and `npm run lint`.
 
 - `src/app`: the application. One folder per feature, and one folder per component inside it.
 - `src/app/language`: French and English. Every text is in `translations`, one file per language, and templates read it from the `texts` signal of `LanguageService`, for example `texts().healthChecks.ping`.
-- `src/styles.css`: the color variables, named after their role, and the style of buttons and fields.
+- `src/app/color-mode`: the light, dark and accessible modes. The service writes the current one in the `data-color-mode` attribute of the page.
+- `src/styles.css`: the color variables, named after their role, with their values in each mode, and the style of buttons and fields.
 - `src/app/app.config.ts`: providers for the browser. `app.config.server.ts` adds those of the server.
 - `src/app/app.routes.ts`: pages. `app.routes.server.ts`: how each one is rendered.
 - `src/server.ts`: Express server, with its own health check on `/health`.
