@@ -1,9 +1,7 @@
 <section class="card">
   <h2>{{ texts().healthChecks.liveness }}</h2>
 
-  <button type="button" (click)="ping()" [disabled]="response.isLoading()">
-    {{ texts().healthChecks.ping }}
-  </button>
+  <app-ping-button [loading]="response.isLoading()" (ping)="ping()" />
 
   @if (result(); as result) {
     <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
