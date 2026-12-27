@@ -1,14 +1,18 @@
 <section class="card">
-  <h2>Readiness</h2>
+  <h2>{{ 'healthChecks.readiness' | translate }}</h2>
 
-  <button type="button" (click)="ping()" [disabled]="response.isLoading()">Ping</button>
+  <button type="button" (click)="ping()" [disabled]="response.isLoading()">
+    {{ 'healthChecks.ping' | translate }}
+  </button>
 
   @if (result(); as result) {
     <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
       @if (result.status) {
         <strong class="result__status">{{ result.status }}</strong>
       }
-      <code class="result__body">{{ result.body }}</code>
+      <code class="result__body">{{
+        result.body ?? ('healthChecks.unreachable' | translate)
+      }}</code>
     </div>
   }
 </section>

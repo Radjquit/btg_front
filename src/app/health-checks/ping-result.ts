@@ -6,8 +6,8 @@ export interface PingResult {
   ok: boolean;
   /** HTTP status, or undefined when the backend didn't answer. */
   status: number | undefined;
-  /** Raw response body, or "Backend unreachable" when the backend didn't answer. */
-  body: string;
+  /** Raw response body, or undefined when the backend didn't answer. */
+  body: string | undefined;
 }
 
 /** Reads the result of a ping. Returns undefined before the first ping and while loading. */
@@ -19,7 +19,7 @@ export function toPingResult(
     return { ok: false, status: error.status, body: error.error ?? '' };
   }
   if (error) {
-    return { ok: false, status: undefined, body: 'Backend unreachable' };
+    return { ok: false, status: undefined, body: undefined };
   }
   return response.hasValue()
     ? { ok: true, status: response.statusCode(), body: response.value() }

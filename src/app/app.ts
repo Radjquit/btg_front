@@ -3,10 +3,11 @@ import { Health } from './health-checks/health/health';
 import { Liveness } from './health-checks/liveness/liveness';
 import { ReadinessDetails } from './health-checks/readiness-details/readiness-details';
 import { Readiness } from './health-checks/readiness/readiness';
+import { LanguageToggle } from './language/language-toggle/language-toggle';
 
 @Component({
   selector: 'app-root',
-  imports: [Health, Liveness, Readiness, ReadinessDetails],
+  imports: [Health, LanguageToggle, Liveness, Readiness, ReadinessDetails],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

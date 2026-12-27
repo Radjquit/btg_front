@@ -1,0 +1,7 @@
+/* Large enough to be used by touch. */
+button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+}

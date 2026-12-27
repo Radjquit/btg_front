@@ -19,6 +19,7 @@ The pipeline runs the tests, `npm run format:check` and `npm run lint`.
 ## Structure
 
 - `src/app`: the application. One folder per feature, and one folder per component inside it.
+- `src/app/language`: French and English. Every text is in `translations`, one file per language, and templates show it with the `translate` pipe.
 - `src/app/app.config.ts`: providers for the browser. `app.config.server.ts` adds those of the server.
 - `src/app/app.routes.ts`: pages. `app.routes.server.ts`: how each one is rendered.
 - `src/server.ts`: Express server, with its own health check on `/health`.

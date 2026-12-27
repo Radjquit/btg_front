@@ -1,10 +1,12 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { toPingResult } from '../ping-result';
 
 /** Pings GET /api/actuator/health/readiness-details with HTTP Basic (user "user"). */
 @Component({
   selector: 'app-readiness-details',
+  imports: [TranslatePipe],
   templateUrl: './readiness-details.html',
   styleUrl: '../health-checks.css',
 })
