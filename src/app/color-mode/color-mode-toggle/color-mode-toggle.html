@@ -1,0 +1,14 @@
+<fieldset [attr.aria-label]="texts().colorMode.label">
+  @for (mode of modes; track mode) {
+    <label>
+      <input
+        type="radio"
+        name="color-mode"
+        [value]="mode"
+        [checked]="mode === current()"
+        (change)="choose(mode)"
+      />
+      {{ texts().colorMode[mode] }}
+    </label>
+  }
+</fieldset>

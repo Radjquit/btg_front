@@ -1,0 +1,53 @@
+fieldset {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+/* Each label looks like a button. Large enough to be used by touch. */
+label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+}
+
+label + label {
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+/* Invisible, over the whole label: it stays usable with the keyboard, by touch and by screen readers. */
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label:has(:checked) {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+/* Above the next label, which would hide a part of the outline. */
+label:has(:focus-visible) {
+  z-index: 1;
+  outline: 0.125rem solid var(--color-text);
+  outline-offset: 0.125rem;
+}
+
+/* Forced colors remove the backgrounds: use the ones of the system for the current mode. */
+@media (forced-colors: active) {
+  label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

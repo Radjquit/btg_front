@@ -1,3 +1,9 @@
-<button type="button" (click)="ping.emit()" [disabled]="loading()">
+<button
+  type="button"
+  [id]="id()"
+  [attr.aria-labelledby]="id() + ' ' + titleId()"
+  [attr.aria-disabled]="loading()"
+  (click)="click()"
+>
   {{ texts().healthChecks.ping }}
 </button>

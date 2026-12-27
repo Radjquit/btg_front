@@ -1,10 +1,9 @@
 .card {
-  max-width: 480px;
+  max-width: 30rem;
   margin: 1rem auto;
   padding: 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-family: system-ui, sans-serif;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.5rem;
 }
 
 h2 {
@@ -15,24 +14,4 @@ h2 {
 label {
   display: block;
   margin-bottom: 0.75rem;
-}
-
-.result {
-  margin-top: 0.75rem;
-  padding: 0.5rem;
-  border-radius: 4px;
-  color: #1f2937;
-  overflow-wrap: anywhere;
-}
-
-.result--success {
-  background: #d1fae5;
-}
-
-.result--error {
-  background: #fee2e2;
-}
-
-.result__status {
-  margin-right: 0.5rem;
 }

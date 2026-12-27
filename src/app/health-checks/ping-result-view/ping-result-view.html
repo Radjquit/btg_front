@@ -1,0 +1,12 @@
+<!-- &ngsp; keeps the words apart for screen readers: Angular removes the other spaces. -->
+@if (result(); as result) {
+  <div class="result" [class]="result.ok ? 'result--success' : 'result--error'">
+    <span class="result__outcome">{{
+      result.ok ? texts().healthChecks.success : texts().healthChecks.failure
+    }}</span>&ngsp;
+    @if (result.status) {
+      <strong class="result__status">{{ result.status }}</strong>&ngsp;
+    }
+    <code class="result__body">{{ result.body ?? texts().healthChecks.unreachable }}</code>
+  </div>
+}

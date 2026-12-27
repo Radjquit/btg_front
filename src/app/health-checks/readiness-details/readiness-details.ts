@@ -3,11 +3,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { LanguageService } from '../../language/language';
 import { PingButton } from '../ping-button/ping-button';
 import { toPingResult } from '../ping-result';
+import { PingResultView } from '../ping-result-view/ping-result-view';
 
 /** Pings GET /api/actuator/health/readiness-details with HTTP Basic (user "user"). */
 @Component({
   selector: 'app-readiness-details',
-  imports: [PingButton],
+  imports: [PingButton, PingResultView],
   templateUrl: './readiness-details.html',
   styleUrl: '../health-checks.css',
 })
@@ -37,6 +38,9 @@ export class ReadinessDetails {
 
   /** What the template displays. */
   readonly result = computed(() => toPingResult(this.response));
+
+  /** True when the backend refused the password of the last ping. */
+  protected readonly passwordRejected = computed(() => this.result()?.status === 401);
 
   /** Sends a new request with the password typed at that moment. */
   ping(): void {
