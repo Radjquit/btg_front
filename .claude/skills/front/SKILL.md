@@ -62,7 +62,7 @@ Use ARIA only when HTML has no element for the need. `npm run lint` finds some o
 
 ## Server-side rendering
 
-- Pages are prerendered during the build. `window`, `document` and `localStorage` don't exist there: use them only in `afterNextRender`, or in an event handler.
+- Pages are prerendered during the build. `window`, `document` and `localStorage` don't exist there: use them only in `afterNextRender`, or in an event handler. One exception: `public/color-mode.js`, which applies the saved color mode before the first display.
 - The first render in the browser must be the same as the one of the server, or hydration fails.
 
 ## Tests
