@@ -6,6 +6,8 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { setLogLevel } from './log-level';
+import { saveLogs } from './save-logs';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -57,6 +59,9 @@ app.use((req, res, next) => {
  * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  setLogLevel(process.env['LOG_LEVEL']);
+  saveLogs(process.env['LOG_FILE']);
+
   const port = process.env['PORT'] || 4000;
   app.listen(port, (error) => {
     if (error) {

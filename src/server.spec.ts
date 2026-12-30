@@ -1,5 +1,9 @@
-import { createServer, type RequestListener, type Server } from 'node:http';
+import { createServer, Server, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { Console } from 'node:console';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const handleMock = vi.fn();
 
@@ -72,5 +76,81 @@ describe('healthcheck endpoint', () => {
 
     expect(handleMock).toHaveBeenCalledTimes(1);
     expect(response.status).toBe(404);
+  });
+});
+
+describe('log file', () => {
+  const originalStdoutWrite = process.stdout.write;
+  const originalStderrWrite = process.stderr.write;
+  let folder: string;
+  let file: string;
+
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'server-logs-'));
+    file = join(folder, 'front.log');
+    vi.stubEnv('LOG_FILE', file);
+    vi.stubEnv('PORT', '0');
+    // The console of Vitest doesn't write to process.stdout, unlike the one of the server.
+    vi.stubGlobal('console', new Console(process.stdout, process.stderr));
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    process.stdout.write = originalStdoutWrite;
+    process.stderr.write = originalStderrWrite;
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
+
+  async function importServer(isMainModule: boolean): Promise<void> {
+    vi.doMock('@angular/ssr/node', () => ({
+      AngularNodeAppEngine: class {},
+      createNodeRequestHandler: (handler: unknown) => handler,
+      isMainModule: () => isMainModule,
+      writeResponseToNodeResponse: vi.fn(),
+    }));
+    await import('./server');
+  }
+
+  it('is written once the server starts', async () => {
+    const listen = vi.spyOn(Server.prototype, 'listen');
+
+    await importServer(true);
+
+    try {
+      await vi.waitFor(() =>
+        expect(readFileSync(file, 'utf8').match(/server listening/g)).toHaveLength(1),
+      );
+    } finally {
+      listen.mock.results.forEach(({ value }) => (value as Server).close());
+    }
+  });
+
+  it('only contains the messages of the chosen level', async () => {
+    vi.stubEnv('LOG_LEVEL', 'error');
+    const listen = vi.spyOn(Server.prototype, 'listen');
+
+    await importServer(true);
+
+    const server = listen.mock.results[0].value as Server;
+    try {
+      await vi.waitFor(() => expect(server.listening).toBe(true));
+      console.error('an error');
+      await vi.waitFor(() => expect(readFileSync(file, 'utf8')).toContain('an error'));
+      expect(readFileSync(file, 'utf8')).not.toContain('server listening');
+    } finally {
+      server.close();
+    }
+  });
+
+  it('is not created when the server is only imported', async () => {
+    const stdoutWrite = process.stdout.write;
+
+    await importServer(false);
+
+    expect(process.stdout.write).toBe(stdoutWrite);
+    expect(existsSync(file)).toBe(false);
   });
 });

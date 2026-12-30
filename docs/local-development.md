@@ -1,6 +1,6 @@
 # Local development
 
-This page explains how to run, test and format the front on your computer, and how it reaches the backend.
+This page explains how to run, test and format the front on your computer, where its logs go, and how it reaches the backend.
 
 ## Requirements
 
@@ -22,6 +22,32 @@ This page explains how to run, test and format the front on your computer, and h
 | `npm run lint`              | Looks for mistakes, including some accessibility ones |
 
 The pipeline fails if a test fails, if a file isn't formatted or if the linter finds an error. Run them before each commit.
+
+## Logs
+
+Everything that the server of the front writes with `console.log` or `console.error` goes to the console. When the `LOG_FILE` variable is set, as in production, it is also saved in that file, with a new file each day. This variable is defined in docker compose file.
+The last 10 old files are kept, compressed. What runs in the browser isn't saved.
+
+`npm start` never writes a file. To try it, run the production build:
+
+```powershell
+npm run build
+$env:LOG_FILE = "$env:TEMP\btg-logs\front.log"
+node dist/front_BTG/server/server.mjs
+```
+
+The file must contain `Node Express server listening`. Stop the server with Ctrl+C, then run `Remove-Item Env:LOG_FILE` to go back to the console only.
+
+The `LOG_LEVEL` variable chooses the least serious messages to write, in the console and in the file: `debug`, `info` (the default), `warn` or `error`. `console.log` counts as `info`. With an unknown level, the server uses `info` and writes a warning in the console. `npm start` ignores this variable. To try it with the production build:
+
+```powershell
+$env:LOG_LEVEL = "error"
+node dist/front_BTG/server/server.mjs
+```
+
+`Node Express server listening` must not appear. Stop the server with Ctrl+C, then run `Remove-Item Env:LOG_LEVEL`.
+
+To read the logs of the VPS, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#15-back-and-front-logs).
 
 ## How the front reaches the backend
 
