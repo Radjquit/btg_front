@@ -38,6 +38,15 @@ node dist/front_BTG/server/server.mjs
 
 The file must contain `Node Express server listening`. Stop the server with Ctrl+C, then run `Remove-Item Env:LOG_FILE` to go back to the console only.
 
+The `LOG_LEVEL` variable chooses the least serious messages to write, in the console and in the file: `debug`, `info` (the default), `warn` or `error`. `console.log` counts as `info`. With an unknown level, the server uses `info` and writes a warning in the console. `npm start` ignores this variable. To try it with the production build:
+
+```powershell
+$env:LOG_LEVEL = "error"
+node dist/front_BTG/server/server.mjs
+```
+
+`Node Express server listening` must not appear. Stop the server with Ctrl+C, then run `Remove-Item Env:LOG_LEVEL`.
+
 To read the logs of the VPS, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#15-back-and-front-logs).
 
 ## How the front reaches the backend

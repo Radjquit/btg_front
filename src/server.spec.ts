@@ -128,6 +128,23 @@ describe('log file', () => {
     }
   });
 
+  it('only contains the messages of the chosen level', async () => {
+    vi.stubEnv('LOG_LEVEL', 'error');
+    const listen = vi.spyOn(Server.prototype, 'listen');
+
+    await importServer(true);
+
+    const server = listen.mock.results[0].value as Server;
+    try {
+      await vi.waitFor(() => expect(server.listening).toBe(true));
+      console.error('an error');
+      await vi.waitFor(() => expect(readFileSync(file, 'utf8')).toContain('an error'));
+      expect(readFileSync(file, 'utf8')).not.toContain('server listening');
+    } finally {
+      server.close();
+    }
+  });
+
   it('is not created when the server is only imported', async () => {
     const stdoutWrite = process.stdout.write;
 
