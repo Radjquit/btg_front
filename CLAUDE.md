@@ -26,4 +26,4 @@ The pipeline runs the tests, `npm run format:check` and `npm run lint`.
 - `src/app/app.routes.ts`: pages. `app.routes.server.ts`: how each one is rendered.
 - `src/server.ts`: Express server, with its own health check on `/health`.
 
-The backend is called with relative URLs that start with `/api`. Nginx on the VPS, and the proxy of `npm start` on your machine, remove that prefix and forward the request to the back. See `docs/local-development.md`.
+The backend is called with relative URLs that start with `/api`. Nginx on the VPS, and the proxy of `npm start` on your machine, remove that prefix and forward the request to the back. See `docs/installation/integration.md`.
